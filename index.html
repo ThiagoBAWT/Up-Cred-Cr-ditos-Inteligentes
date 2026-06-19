@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Up Cred — Créditos Inteligentes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #00ff00;
+      --green-dim: #00cc00;
+      --green-dark: #003300;
+      --green-glow: rgba(0,255,0,0.18);
+      --green-border: rgba(0,255,0,0.22);
+      --bg: #060606;
+      --surface: #0d0d0d;
+      --elevated: #131313;
+      --float: #1a1a1a;
+      --text: #f0f0f0;
+      --muted: #6b7280;
+      --subtle: #1f1f1f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      opacity: 0.6;
+    }
+
+    .serif { font-family: 'Playfair Display', serif; }
+
+    /* ── Headings ── */
+    h1, h2, h3 { font-family: 'Playfair Display', serif; letter-spacing: -0.03em; }
+
+    /* ── Glow utilities ── */
+    .glow-green { text-shadow: 0 0 30px rgba(0,255,0,0.5), 0 0 60px rgba(0,255,0,0.2); }
+    .glow-box   { box-shadow: 0 0 0 1px var(--green-border), 0 8px 32px rgba(0,255,0,0.08), 0 32px 64px rgba(0,0,0,0.6); }
+    .glow-btn   { box-shadow: 0 0 20px rgba(0,255,0,0.35), 0 4px 16px rgba(0,255,0,0.15); }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 20px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(6,6,6,0.95) 0%, rgba(6,6,6,0) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .nav-logo { height: 44px; width: auto; }
+
+    .nav-links { display: flex; gap: 36px; align-items: center; }
+
+    .nav-links a {
+      color: #a0a0a0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+    .nav-links a:hover { color: var(--green); }
+
+    .btn-nav {
+      background: transparent;
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      padding: 9px 22px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s cubic-bezier(0.25,0.46,0.45,0.94),
+                  box-shadow 0.2s cubic-bezier(0.25,0.46,0.45,0.94),
+                  color 0.2s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+
+    .btn-nav:hover {
+      background: rgba(0,255,0,0.08);
+      box-shadow: 0 0 16px rgba(0,255,0,0.2);
+    }
+
+    .btn-nav:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .btn-nav:active { transform: scale(0.97); }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 140px 24px 80px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      filter: blur(15px);
+    }
+
+    .hero-pulse {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(6,6,6,0.05);
+      backdrop-filter: blur(50px);
+      animation: pulse-overlay 10s ease-in-out infinite;
+    }
+
+    @keyframes pulse-overlay {
+      0%, 100% { opacity: 0.05; }
+      50%       { opacity: 0.18; }
+    }
+
+    /* radial vignette so edges stay dark */
+    .hero-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 50%, transparent 40%, rgba(6,6,6,0.85) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,255,0,0.06);
+      border: 1px solid var(--green-border);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 32px;
+    }
+
+    .hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; animation: pulse-dot 2s ease-in-out infinite; }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.6); }
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.04;
+      color: #fff;
+      max-width: 900px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--green);
+      filter: drop-shadow(0 0 24px rgba(0,255,0,0.4));
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: #8a8a8a;
+      max-width: 560px;
+      margin: 0 auto 48px;
+      line-height: 1.75;
+      font-weight: 300;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 80px;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+      padding: 15px 36px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.18s cubic-bezier(0.25,0.46,0.45,0.94);
+      box-shadow: 0 0 24px rgba(0,255,0,0.3), 0 4px 20px rgba(0,255,0,0.15);
+    }
+
+    .btn-primary:hover  { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 36px rgba(0,255,0,0.45), 0 8px 28px rgba(0,255,0,0.2); }
+    .btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: transparent;
+      color: #c0c0c0;
+      padding: 15px 36px;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.12);
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .btn-ghost:hover  { border-color: rgba(255,255,255,0.3); color: #fff; transform: translateY(-2px); }
+    .btn-ghost:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    /* ── Stats ── */
+    .stats-bar {
+      position: relative;
+      background: var(--surface);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .stats-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat-item {
+      padding: 48px 32px;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 12px rgba(0,255,0,0.3));
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* ── Sections ── */
+    section { position: relative; }
+
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 24px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.12;
+      margin-bottom: 20px;
+    }
+
+    .section-body {
+      font-size: 1rem;
+      color: #7a7a7a;
+      max-width: 520px;
+      line-height: 1.8;
+    }
+
+    /* ── Services ── */
+    .services-bg {
+      background: var(--surface);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2px;
+      margin-top: 64px;
+    }
+
+    .service-card {
+      background: var(--elevated);
+      padding: 32px 28px;
+      border: 1px solid rgba(255,255,255,0.04);
+      cursor: default;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,255,0,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .service-card:hover { background: var(--float); border-color: var(--green-border); transform: translateY(-2px); }
+    .service-card:hover::before { opacity: 1; }
+
+    .service-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(0,255,0,0.08);
+      border: 1px solid var(--green-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
+    .service-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e0e0e0;
+      line-height: 1.35;
+    }
+
+    /* ── Differentials ── */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 64px;
+    }
+
+    .diff-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .diff-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .diff-card:hover { border-color: var(--green-border); transform: translateY(-3px); }
+    .diff-card:hover::after { opacity: 1; }
+
+    .diff-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 900;
+      color: rgba(0,255,0,0.12);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .diff-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .diff-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* ── Mission / Vision ── */
+    .mv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 64px;
+    }
+
+    .mv-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mv-card .accent-bar {
+      width: 32px;
+      height: 3px;
+      background: var(--green);
+      border-radius: 2px;
+      margin-bottom: 24px;
+      box-shadow: 0 0 12px rgba(0,255,0,0.4);
+    }
+
+    .mv-card h3 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .mv-card p {
+      font-size: 0.95rem;
+      color: #7a7a7a;
+      line-height: 1.8;
+    }
+
+    .audience-banner {
+      margin-top: 24px;
+      background: var(--elevated);
+      border: 1px solid var(--green-border);
+      border-radius: 8px;
+      padding: 40px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .audience-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .audience-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .audience-divider {
+      width: 1px;
+      height: 60px;
+      background: rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .ticket-box {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .ticket-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--green);
+      filter: drop-shadow(0 0 12px rgba(0,255,0,0.4));
+    }
+
+    .ticket-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    /* ── CTA section ── */
+    .cta-section {
+      background: var(--surface);
+      border-top: 1px solid rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .cta-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
+    .cta-text h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      max-width: 520px;
+    }
+
+    .cta-text p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.8;
+    }
+
+    .cta-contact {
+      background: var(--elevated);
+      border: 1px solid var(--green-border);
+      border-radius: 8px;
+      padding: 40px 44px;
+      min-width: 300px;
+      box-shadow: 0 0 40px rgba(0,255,0,0.06), 0 24px 48px rgba(0,0,0,0.4);
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .contact-row:last-of-type { margin-bottom: 0; }
+
+    .contact-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: rgba(0,255,0,0.08);
+      border: 1px solid var(--green-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+    }
+
+    .contact-info-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .contact-info-value {
+      font-size: 0.9rem;
+      color: #d0d0d0;
+      font-weight: 500;
+    }
+
+    .btn-whatsapp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 28px;
+      background: var(--green);
+      color: #000;
+      padding: 14px 28px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.18s ease;
+      box-shadow: 0 0 20px rgba(0,255,0,0.25);
+    }
+
+    .btn-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0,255,0,0.4); }
+    .btn-whatsapp:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .btn-whatsapp:active { transform: scale(0.97); }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 60px 48px 40px;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 32px;
+    }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 300px;
+      margin-top: 20px;
+      line-height: 1.7;
+    }
+
+    .footer-nav h4 {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .footer-nav ul { list-style: none; }
+    .footer-nav ul li { margin-bottom: 10px; }
+    .footer-nav ul li a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.18s ease;
+    }
+    .footer-nav ul li a:hover { color: var(--green); }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 0.78rem;
+      color: #404040;
+    }
+
+    .footer-legal {
+      font-size: 0.78rem;
+      color: #404040;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-item { padding: 36px 20px; }
+      .diff-grid { grid-template-columns: 1fr; }
+      .mv-grid { grid-template-columns: 1fr; }
+      .cta-inner { flex-direction: column; }
+      .audience-banner { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .footer-top { flex-direction: column; }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .section-inner { padding: 72px 20px; }
+      .hero-ctas { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-ghost { width: 100%; max-width: 320px; text-align: center; }
+      .cta-contact { min-width: unset; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ────────────────── NAV ────────────────── -->
+  <nav>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" class="nav-logo" aria-label="Up Cred logo">
+      <defs>
+        <linearGradient id="upGreenGradNav" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00b300" />
+          <stop offset="100%" stop-color="#00ff00" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(10, 0)">
+        <path d="M 40,110 L 40,85 C 40,82 42,80 45,80 L 60,80 C 63,80 65,82 65,85 L 65,110 Z" fill="url(#upGreenGradNav)" opacity="0.7" />
+        <path d="M 75,110 L 75,60 C 75,57 77,55 80,55 L 95,55 C 98,55 100,57 100,60 L 100,110 Z" fill="url(#upGreenGradNav)" opacity="0.85" />
+        <path d="M 110,110 L 110,35 C 110,32 112,30 115,30 L 130,30 C 133,30 135,32 135,35 L 135,110 Z" fill="url(#upGreenGradNav)" />
+        <path d="M 30,95 L 52,70 L 87,45 L 122,20 L 145,30" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <polygon points="142,22 155,25 150,38" fill="#FFFFFF" />
+      </g>
+      <g transform="translate(185, 0)">
+        <text x="0" y="75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">Up Cred</text>
+        <text x="2" y="108" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#00ff00" letter-spacing="6">CRÉDITOS INTELIGENTES</text>
+      </g>
+    </svg>
+
+    <div class="nav-links">
+      <a href="#servicos">Serviços</a>
+      <a href="#diferenciais">Diferenciais</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato" class="btn-nav">Fale Conosco</a>
+    </div>
+  </nav>
+
+  <!-- ────────────────── HERO ────────────────── -->
+  <section class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-pulse" aria-hidden="true"></div>
+    <div class="hero-bg" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span></span>
+        Crédito Rápido &amp; Fácil
+      </div>
+
+      <h1 class="serif">
+        Linhas de Crédito<br />
+        <em>Personalizadas</em><br />
+        para Cada Perfil
+      </h1>
+
+      <p class="hero-sub">
+        Alavancamos e fomentamos empresas e pessoas físicas com soluções de crédito inteligente — de R&nbsp;500k a R&nbsp;2M. Agilidade, transparência e idoneidade em cada etapa.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#contato" class="btn-primary">Solicitar Crédito</a>
+        <a href="#servicos" class="btn-ghost">Conhecer Soluções</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────── STATS ────────────────── -->
+  <div class="stats-bar">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number">08</div>
+        <div class="stat-label">Anos de Experiência</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">R$2M</div>
+        <div class="stat-label">Ticket Máximo</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">PF&PJ</div>
+        <div class="stat-label">Público Atendido</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">10+</div>
+        <div class="stat-label">Especialidades</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────── SERVICES ────────────────── -->
+  <section class="services-bg" id="servicos">
+    <div class="section-inner">
+      <div class="section-label">Especialidades</div>
+      <h2 class="section-title">Soluções para cada<br />necessidade financeira</h2>
+      <p class="section-body">Atuamos em diversas frentes para garantir que sua empresa ou patrimônio tenha acesso às melhores linhas de crédito disponíveis no mercado.</p>
+
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">📈</div>
+          <div class="service-name">Renda Fixa</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">📊</div>
+          <div class="service-name">Renda Variável</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🔀</div>
+          <div class="service-name">Multimercado</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🛡️</div>
+          <div class="service-name">Previdência</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🌐</div>
+          <div class="service-name">Internacional / Offshore</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🏛️</div>
+          <div class="service-name">Sucessório / Holding</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">💼</div>
+          <div class="service-name">Crédito Privado</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🏢</div>
+          <div class="service-name">Imobiliário</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🚀</div>
+          <div class="service-name">Private Equity</div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">⚖️</div>
+          <div class="service-name">Câmbio &amp; Hedge</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────── DIFFERENTIALS ────────────────── -->
+  <section id="diferenciais">
+    <div class="section-inner">
+      <div class="section-label">Por que escolher a Up Cred</div>
+      <h2 class="section-title">Nossos Diferenciais</h2>
+
+      <div class="diff-grid">
+        <div class="diff-card">
+          <div class="diff-number">01</div>
+          <h3 class="diff-title serif">Experiência Comprovada</h3>
+          <p class="diff-text">8 anos de atuação no mercado de crédito, com um histórico sólido de soluções aprovadas para empresas e pessoas físicas em todo o Brasil.</p>
+        </div>
+        <div class="diff-card">
+          <div class="diff-number">02</div>
+          <h3 class="diff-title serif">Transparência Total</h3>
+          <p class="diff-text">Nenhuma taxa escondida. Todas as condições são apresentadas de forma clara antes de qualquer compromisso — porque sua confiança é nosso ativo mais valioso.</p>
+        </div>
+        <div class="diff-card">
+          <div class="diff-number">03</div>
+          <h3 class="diff-title serif">Agilidade &amp; Idoneidade</h3>
+          <p class="diff-text">Processos ágeis e uma equipe comprometida com a ética. Sua solicitação é analisada com rapidez e responsabilidade, sem burocracia desnecessária.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────── MISSION / VISION ────────────────── -->
+  <section id="sobre" style="background: var(--surface); border-top: 1px solid rgba(255,255,255,0.04);">
+    <div class="section-inner">
+      <div class="section-label">Quem Somos</div>
+      <h2 class="section-title">Missão, Visão e<br />Público-Alvo</h2>
+
+      <div class="mv-grid">
+        <div class="mv-card">
+          <div class="accent-bar"></div>
+          <h3>Nossa Missão</h3>
+          <p>Alavancar e fomentar as empresas com linhas de crédito personalizadas para cada perfil — oferecendo soluções financeiras que impulsionam o crescimento sustentável dos nossos clientes.</p>
+        </div>
+        <div class="mv-card">
+          <div class="accent-bar"></div>
+          <h3>Nossa Visão</h3>
+          <p>Ser referência na liberação de linhas de crédito para pessoas físicas e jurídicas em todo o país, reconhecidos pela excelência, agilidade e pelo impacto positivo que geramos na vida dos nossos clientes.</p>
+        </div>
+      </div>
+
+      <div class="audience-banner">
+        <div>
+          <div class="audience-label">Público-Alvo</div>
+          <div class="audience-text">Empresas em Geral &amp;<br />Pessoas Físicas</div>
+        </div>
+        <div class="audience-divider"></div>
+        <div class="ticket-box">
+          <div class="ticket-value">R$500k — R$2M</div>
+          <div class="ticket-label">Ticket Disponível</div>
+        </div>
+        <div class="audience-divider"></div>
+        <div>
+          <div class="audience-label">Valores</div>
+          <div style="display:flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+            <span style="background: rgba(0,255,0,0.06); border: 1px solid var(--green-border); border-radius: 4px; padding: 6px 14px; font-size: 0.8rem; color: var(--green); letter-spacing: 0.06em; font-weight: 500;">Transparência</span>
+            <span style="background: rgba(0,255,0,0.06); border: 1px solid var(--green-border); border-radius: 4px; padding: 6px 14px; font-size: 0.8rem; color: var(--green); letter-spacing: 0.06em; font-weight: 500;">Agilidade</span>
+            <span style="background: rgba(0,255,0,0.06); border: 1px solid var(--green-border); border-radius: 4px; padding: 6px 14px; font-size: 0.8rem; color: var(--green); letter-spacing: 0.06em; font-weight: 500;">Idoneidade</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────── CTA / CONTACT ────────────────── -->
+  <section class="cta-section" id="contato">
+    <div class="cta-inner">
+      <div class="cta-text">
+        <div class="section-label" style="margin-bottom:12px;">Entre em Contato</div>
+        <h2 class="serif">Pronto para alavancar<br />o seu negócio?</h2>
+        <p>Fale diretamente com nosso especialista e descubra qual linha de crédito é a ideal para o seu perfil. Atendimento rápido, sem compromisso.</p>
+      </div>
+
+      <div class="cta-contact">
+        <div class="contact-row">
+          <div class="contact-icon">👤</div>
+          <div>
+            <div class="contact-info-label">Banker Responsável</div>
+            <div class="contact-info-value">Alcione Rodrigues Cardoso</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-info-label">Celular / WhatsApp</div>
+            <div class="contact-info-value">(62) 99437-5049</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <div class="contact-info-label">E-mail</div>
+            <div class="contact-info-value" style="font-size:0.82rem;">arguimaraesrepresentacoes@gmail.com</div>
+          </div>
+        </div>
+
+        <a href="https://wa.me/5562994375049" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Chamar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────────────── FOOTER ────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" style="height:38px;width:auto;" aria-label="Up Cred">
+            <defs>
+              <linearGradient id="upGreenGradFt" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00b300" />
+                <stop offset="100%" stop-color="#00ff00" />
+              </linearGradient>
+            </defs>
+            <g transform="translate(10, 0)">
+              <path d="M 40,110 L 40,85 C 40,82 42,80 45,80 L 60,80 C 63,80 65,82 65,85 L 65,110 Z" fill="url(#upGreenGradFt)" opacity="0.7" />
+              <path d="M 75,110 L 75,60 C 75,57 77,55 80,55 L 95,55 C 98,55 100,57 100,60 L 100,110 Z" fill="url(#upGreenGradFt)" opacity="0.85" />
+              <path d="M 110,110 L 110,35 C 110,32 112,30 115,30 L 130,30 C 133,30 135,32 135,35 L 135,110 Z" fill="url(#upGreenGradFt)" />
+              <path d="M 30,95 L 52,70 L 87,45 L 122,20 L 145,30" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <polygon points="142,22 155,25 150,38" fill="#FFFFFF" />
+            </g>
+            <g transform="translate(185, 0)">
+              <text x="0" y="75" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">Up Cred</text>
+              <text x="2" y="108" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#00ff00" letter-spacing="6">CRÉDITOS INTELIGENTES</text>
+            </g>
+          </svg>
+          <p>Alavanque seu negócio com crédito inteligente e personalizado. Atendimento ágil, transparente e idôneo para PF e PJ em todo o Brasil.</p>
+        </div>
+
+        <div class="footer-nav">
+          <h4>Especialidades</h4>
+          <ul>
+            <li><a href="#servicos">Renda Fixa &amp; Variável</a></li>
+            <li><a href="#servicos">Crédito Privado</a></li>
+            <li><a href="#servicos">Imobiliário</a></li>
+            <li><a href="#servicos">Private Equity</a></li>
+            <li><a href="#servicos">Internacional / Offshore</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-nav">
+          <h4>Empresa</h4>
+          <ul>
+            <li><a href="#sobre">Sobre Nós</a></li>
+            <li><a href="#diferenciais">Diferenciais</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-nav">
+          <h4>Contato</h4>
+          <ul>
+            <li><a href="tel:+5562994375049">(62) 99437-5049</a></li>
+            <li><a href="mailto:arguimaraesrepresentacoes@gmail.com">arguimaraesrepresentacoes<br />@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2024 Up Cred Créditos Inteligentes. Todos os direitos reservados.</div>
+        <div class="footer-legal">CRÉDITO RÁPIDO E FÁCIL</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ────────────────── BEAMS ANIMATION ────────────────── -->
+  <script>
+  (function () {
+    var canvas  = document.getElementById('hero-canvas');
+    var ctx     = canvas.getContext('2d');
+    var section = canvas.parentElement;
+    var dpr     = window.devicePixelRatio || 1;
+    var beams   = [];
+    var BEAM_COUNT = 30;
+    var rafId;
+
+    function createBeam(w, h) {
+      var angle = -35 + Math.random() * 10;
+      return {
+        x:          Math.random() * w * 1.5 - w * 0.25,
+        y:          Math.random() * h * 1.5 - h * 0.25,
+        width:      30 + Math.random() * 60,
+        length:     h * 2.5,
+        angle:      angle,
+        speed:      0.6 + Math.random() * 1.2,
+        opacity:    0.12 + Math.random() * 0.16,
+        hue:        108 + Math.random() * 28,   /* green spectrum: 108–136 */
+        pulse:      Math.random() * Math.PI * 2,
+        pulseSpeed: 0.02 + Math.random() * 0.03
+      };
+    }
+
+    function resize() {
+      var w = section.offsetWidth;
+      var h = section.offsetHeight;
+      canvas.width  = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width  = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.scale(dpr, dpr);
+      beams = [];
+      for (var i = 0; i < BEAM_COUNT; i++) beams.push(createBeam(w, h));
+    }
+
+    function resetBeam(beam, index) {
+      var w = canvas.width  / dpr;
+      var h = canvas.height / dpr;
+      var column  = index % 3;
+      var spacing = w / 3;
+      beam.y       = h + 100;
+      beam.x       = column * spacing + spacing / 2 + (Math.random() - 0.5) * spacing * 0.5;
+      beam.width   = 80 + Math.random() * 80;
+      beam.speed   = 0.5 + Math.random() * 0.4;
+      beam.hue     = 108 + (index * 28) / BEAM_COUNT;
+      beam.opacity = 0.2 + Math.random() * 0.1;
+    }
+
+    function drawBeam(beam) {
+      ctx.save();
+      ctx.translate(beam.x, beam.y);
+      ctx.rotate(beam.angle * Math.PI / 180);
+
+      var po = beam.opacity * (0.8 + Math.sin(beam.pulse) * 0.2);
+      var h  = beam.hue;
+      var grad = ctx.createLinearGradient(0, 0, 0, beam.length);
+      grad.addColorStop(0,   'hsla(' + h + ',100%,55%,0)');
+      grad.addColorStop(0.1, 'hsla(' + h + ',100%,55%,' + (po * 0.5) + ')');
+      grad.addColorStop(0.4, 'hsla(' + h + ',100%,55%,' + po + ')');
+      grad.addColorStop(0.6, 'hsla(' + h + ',100%,55%,' + po + ')');
+      grad.addColorStop(0.9, 'hsla(' + h + ',100%,55%,' + (po * 0.5) + ')');
+      grad.addColorStop(1,   'hsla(' + h + ',100%,55%,0)');
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(-beam.width / 2, 0, beam.width, beam.length);
+      ctx.restore();
+    }
+
+    function animate() {
+      var w = canvas.width  / dpr;
+      var h = canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+      ctx.filter = 'blur(35px)';
+
+      for (var i = 0; i < beams.length; i++) {
+        beams[i].y     -= beams[i].speed;
+        beams[i].pulse += beams[i].pulseSpeed;
+        if (beams[i].y + beams[i].length < -100) resetBeam(beams[i], i);
+        drawBeam(beams[i]);
+      }
+
+      rafId = requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', function () {
+      cancelAnimationFrame(rafId);
+      resize();
+      animate();
+    });
+
+    resize();
+    animate();
+  })();
+  </script>
+
+</body>
+</html>
